@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Co-Op Battels — Game Hub</title>
+    <meta name="description" content="One app, all the games. Pick a game and play it right here." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2337e6c6'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%2304121a'%3ECB%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- ------------------------------------------------------- sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">CB</div>
+          <div>
+            <h1>Co-Op Battels</h1>
+            <p>Game Hub</p>
+          </div>
+        </div>
+
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.6-3.6" />
+          </svg>
+          <input id="search" type="search" placeholder="Search games…" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <div class="game-list" id="game-list" role="listbox" aria-label="Games"></div>
+      </aside>
+
+      <!-- --------------------------------------------------------- stage -->
+      <main class="stage">
+        <header class="stage-head">
+          <div class="titles">
+            <h2 id="stage-title">Pick a game</h2>
+            <p id="stage-sub">Select any game from the list — it starts right here, no new tab.</p>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" id="btn-home" title="Back to game library">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /></svg>
+              <span class="label">Library</span>
+            </button>
+            <button class="btn ghost" id="btn-info" title="Game details">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.6v.6" /></svg>
+              <span class="label">Details</span>
+            </button>
+            <button class="btn ghost" id="btn-open" title="Open in a new tab" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6" /><path d="M20 4 10 14" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+              <span class="label">New tab</span>
+            </button>
+            <button class="btn primary" id="btn-play" disabled>▶ Play</button>
+          </div>
+        </header>
+
+        <div class="stage-body">
+          <!-- ------------------------------------------------- library -->
+          <section class="splash hide" id="splash">
+            <div class="splash-inner">
+              <h3>What do you want to play?</h3>
+              <p>
+                All games live inside this one app. Pick from the list on the left —
+                the game loads in this window. Chess runs right in the browser;
+                the other titles show their <em>Play</em> options here.
+              </p>
+              <div class="hint">Tip: press <strong>1–4</strong> to jump to a game, <strong>Esc</strong> to go back to the library.</div>
+            </div>
+          </section>
+
+          <div class="covers" id="covers"></div>
+
+          <div class="frame-wrap" id="frame-wrap">
+            <iframe
+              id="game-frame"
+              title="Game"
+              allow="autoplay; fullscreen; gamepad; xr-spatial-tracking"
+              sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals allow-downloads"
+            ></iframe>
+          </div>
+
+          <div class="loader" id="loader"><div class="spin"></div></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- --------------------------------------------------------- details -->
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="m-hero" id="modal-hero"></div>
+        <div class="m-body">
+          <h3 id="modal-title">Game</h3>
+          <div class="row" id="modal-pills"></div>
+          <p id="modal-desc"></p>
+          <dl id="modal-dl"></dl>
+          <div class="m-actions">
+            <button class="btn ghost" id="modal-close">Close</button>
+            <button class="btn primary" id="modal-play">▶ Play</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="./games.js"></script>
+    <script src="./lib/opb-car.js"></script>
+    <script src="./lib/opb-runner.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
