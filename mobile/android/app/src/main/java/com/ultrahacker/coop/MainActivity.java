@@ -1,4 +1,4 @@
-package com.coopbattels.hub;
+package com.ultrahacker.coop;
 
 import com.getcapacitor.BridgeActivity;
 

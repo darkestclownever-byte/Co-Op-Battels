@@ -4,7 +4,7 @@ This folder is a ready-to-build Android project (Capacitor). It packages the who
 game hub in `../web/` inside the APK, so the game runs offline on the phone and
 needs no server.
 
-- App id: `com.coopbattels.hub`
+- App id: `com.ultrahacker.coop`
 - Name: Co-Op Battels
 - Min Android: 5.1 (API 22) · Target: Android 14 (API 34)
 
