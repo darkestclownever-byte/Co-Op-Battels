@@ -19,12 +19,11 @@ Gradle, which download from Google. You need:
 ### Option A — Android Studio (easiest)
 
 ```bash
-cd .
 npm install
 npx cap sync android
 ```
 
-1. Open Android Studio → **Open** → select the `android` folder.
+1. Open Android Studio → **Open** → select the **repo root folder** (`Co-Op-Battels`).
 2. Wait for Gradle sync to finish.
 3. **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 4. Click **locate** in the popup. The file is:
@@ -33,10 +32,8 @@ npx cap sync android
 ### Option B — command line
 
 ```bash
-cd .
 npm install
 npx cap sync android
-cd android
 ./gradlew assembleDebug          # Windows: gradlew.bat assembleDebug
 ```
 
@@ -55,7 +52,6 @@ Or with USB debugging on: `adb install -r app-debug.apk`
 The APK copies the web files at build time. After editing anything in `web/`:
 
 ```bash
-cd .
 npx cap sync android
 ```
 
