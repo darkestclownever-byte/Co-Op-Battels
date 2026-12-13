@@ -1,7 +1,7 @@
 {
   "appId": "com.ultrahacker.coop",
   "appName": "Co-Op Battels",
-  "webDir": "../web",
+  "webDir": "web",
   "android": {
     "backgroundColor": "#070b14"
   },

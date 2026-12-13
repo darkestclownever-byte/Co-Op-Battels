@@ -1,7 +1,7 @@
 # Co-Op Battels — Android APK
 
 This folder is a ready-to-build Android project (Capacitor). It packages the whole
-game hub in `../web/` inside the APK, so the game runs offline on the phone and
+game hub in `web/` inside the APK, so the game runs offline on the phone and
 needs no server.
 
 - App id: `com.ultrahacker.coop`
@@ -19,21 +19,21 @@ Gradle, which download from Google. You need:
 ### Option A — Android Studio (easiest)
 
 ```bash
-cd mobile
+cd .
 npm install
 npx cap sync android
 ```
 
-1. Open Android Studio → **Open** → select the `mobile/android` folder.
+1. Open Android Studio → **Open** → select the `android` folder.
 2. Wait for Gradle sync to finish.
 3. **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 4. Click **locate** in the popup. The file is:
-   `mobile/android/app/build/outputs/apk/debug/app-debug.apk`
+   `android/app/build/outputs/apk/debug/app-debug.apk`
 
 ### Option B — command line
 
 ```bash
-cd mobile
+cd .
 npm install
 npx cap sync android
 cd android
@@ -52,10 +52,10 @@ Or with USB debugging on: `adb install -r app-debug.apk`
 
 ## After you change the games
 
-The APK copies the web files at build time. After editing anything in `../web/`:
+The APK copies the web files at build time. After editing anything in `web/`:
 
 ```bash
-cd mobile
+cd .
 npx cap sync android
 ```
 
