@@ -27,7 +27,7 @@ npx cap sync android
 2. Wait for Gradle sync to finish.
 3. **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 4. Click **locate** in the popup. The file is:
-   `android/app/build/outputs/apk/debug/app-debug.apk`
+   `app/build/outputs/apk/debug/app-debug.apk`
 
 ### Option B — command line
 
@@ -37,7 +37,7 @@ npx cap sync android
 ./gradlew assembleDebug          # Windows: gradlew.bat assembleDebug
 ```
 
-Output: `android/app/build/outputs/apk/debug/app-debug.apk`
+Output: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Install on the phone
 
@@ -69,5 +69,5 @@ Android Studio → **Build → Generate Signed Bundle / APK** → create a keyst
   phones. Chess is played by dragging pieces.
 - Gameplay Football is a native C++ game and is **not** included in the APK; the
   app shows its source notice only.
-- `node_modules/`, `android/app/build/` and the copied `android/app/src/main/assets/public/`
+- `node_modules/`, `app/build/` and the copied `app/src/main/assets/public/`
   are generated and not committed. `npx cap sync` recreates them.

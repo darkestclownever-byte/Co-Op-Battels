@@ -3,6 +3,7 @@
   "appName": "Co-Op Battels",
   "webDir": "web",
   "android": {
+    "path": ".",
     "backgroundColor": "#070b14"
   },
   "server": {
