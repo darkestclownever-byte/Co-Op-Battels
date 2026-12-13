@@ -393,7 +393,7 @@
 
     function render() {
       const camY = player.speed * 0.0022 * Math.sin((player.z / SEG_LEN) * 0.7);
-      const baseIdx = Math.floor(player.z / SEG_LEN) % N;
+      const baseIdx = ((Math.floor(player.z / SEG_LEN) % N) + N) % N;
       const camZ = player.z;
       const camX = player.x * ROAD_W * 0.48;
 
@@ -432,7 +432,7 @@
       let maxY = H;
       for (let i = 0; i < DRAW_DIST; i++) {
         const seg = segs[(baseIdx + i) % N];
-        const z = seg.z + (i < (N - baseIdx) ? 0 : trackLen) + (Math.floor(player.z / trackLen) * trackLen);
+        if (!seg) continue;
         const p = project(seg, camX, camY, camZ);
         p.seg = seg;
         p.i = i;
@@ -663,7 +663,8 @@
     let last = performance.now();
 
     function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      // rAF timestamps can precede performance.now() on the first frame → clamp
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)) || 0;
       last = now;
       update(dt);
       render();
