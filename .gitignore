@@ -1,0 +1,15 @@
+# dependencies / build output
+node_modules/
+dist/
+build/
+.DS_Store
+
+# keep the vendored game sources tracked, but ignore their local build junk
+games/**/build/
+games/**/.vs/
+games/**/obj/
+games/**/Library/
+games/**/Temp/
+games/**/Logs/
+games/**/UserSettings/
+web/public/games/**/*.log

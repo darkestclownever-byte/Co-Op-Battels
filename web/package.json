@@ -1,0 +1,15 @@
+{
+  "name": "co-op-battels-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One app, all the games — game hub that embeds every playable title in /games",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "dev": "node serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
