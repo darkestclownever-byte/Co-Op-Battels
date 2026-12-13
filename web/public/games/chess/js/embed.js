@@ -6,6 +6,23 @@
 (function () {
   'use strict';
 
+  // The chess engine calls preventDefault() inside touchstart/touchmove. Chrome
+  // treats those as passive by default on some targets, which logs errors and
+  // can break dragging. Make them explicitly non-passive.
+  (function makeTouchNonPassive() {
+    var orig = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, listener, options) {
+      if (type === 'touchstart' || type === 'touchmove') {
+        if (options === undefined || options === null || typeof options === 'boolean') {
+          options = { passive: false, capture: options === true };
+        } else if (typeof options === 'object' && options.passive === undefined) {
+          options = Object.assign({}, options, { passive: false });
+        }
+      }
+      return orig.call(this, type, listener, options);
+    };
+  })();
+
   // 1) The webkit-only 3D title menu is broken in modern browsers/iframes,
   //    so embedded builds drop the player straight onto the board.
   function enterGame(tries) {
