@@ -112,7 +112,7 @@
         <h3>What do you want to play?</h3>
         <p>
           All games live inside this one app — pick a card and it starts right here.
-          Chess and the two arcade ports run in the browser; native C++ / Unity titles
+          Chess and the two arcade ports run right here; native C++ / Unity titles
           show their build instructions. Shortcuts: <kbd>1</kbd>–<kbd>${GAMES.length}</kbd> pick a game,
           <kbd>/</kbd> search, <kbd>Esc</kbd> back to library.
         </p>
@@ -159,6 +159,7 @@
     }
     els.frameWrap.classList.remove('on');
     document.body.classList.remove('pad-on');
+    document.body.classList.remove('playing');
   }
 
   function stopCurrent() {
@@ -172,7 +173,7 @@
   function updateStage(g) {
     if (!g) {
       els.stageTitle.textContent = 'Pick a game';
-      els.stageSub.textContent = 'Select any game from the list — it starts right here, no new tab.';
+      els.stageSub.textContent = 'Pick a game and it starts right here.';
       els.btnPlay.disabled = true;
       els.btnInfo.disabled = true;
       els.btnOpen.disabled = true;
@@ -225,6 +226,7 @@
 
   function startFrame(g) {
     els.frameWrap.classList.add('on');
+    document.body.classList.add('playing');
     setLoading(true);
     els.frame.setAttribute('src', g.src);
     clearTimeout(frameWatchdog);
@@ -242,6 +244,7 @@
   function startCanvas(g) {
     setLoading(true);
     els.frameWrap.classList.add('on');
+    document.body.classList.add('playing');
     runtimeCanvas = document.createElement('canvas');
     runtimeCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;background:#05080f';
     runtimeCanvas.width = 960;

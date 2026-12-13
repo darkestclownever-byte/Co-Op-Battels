@@ -589,3 +589,61 @@ body.pad-on .touchpad { display: flex; }
 .touchpad button.down { background: rgba(80,160,255,.55); border-color: #8fd0ff; }
 .pad-act button:first-child { width: 88px; border-radius: 34px; font-size: 14px; }
 .pad-act button:last-child { width: 56px; height: 56px; }
+
+/* ============================================================================
+   Phone / app mode — the hub should feel like a native app, not a web page.
+   No page scrolling, no zoom, no text selection, game fills the screen.
+   ========================================================================= */
+[hidden] { display: none !important; }
+
+@media (max-width: 880px) {
+  html, body {
+    overflow: hidden;
+    height: 100%;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+
+  /* Full-height app shell instead of a long web page */
+  .app {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .sidebar { flex: none; max-height: none; gap: 10px; }
+  .brand { padding: 2px 4px 0; }
+  .brand p, .brand .sub, .hint, kbd, .stage-head p { display: none !important; }
+  .game-list { display: none; }             /* the big covers grid is the menu on phones */
+
+  .stage {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+  }
+  .stage-head { padding: 10px 12px; gap: 8px; }
+  .stage-head h2 { font-size: 17px; }
+  .stage-head .btn .label { display: none; }   /* icon-only buttons */
+  .stage-body { flex: 1; min-height: 0; position: relative; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .covers { padding: 10px; }
+  .covers-head p { display: none; }
+
+  /* A game is running: sidebar goes away and the game owns the screen */
+  body.playing .sidebar { display: none; }
+  body.playing .app { padding: calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom)); gap: 6px; }
+  body.playing .stage { border-radius: 14px; }
+  body.playing .stage-body { overflow: hidden; }
+  body.playing .frame-wrap,
+  body.playing .frame-wrap iframe,
+  body.playing .stage-body canvas { width: 100%; height: 100%; }
+}
