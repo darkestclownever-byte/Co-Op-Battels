@@ -1,4 +1,4 @@
-package com.getcapacitor.myapp;
+package com.ultrahacker.coop;
 
 import static org.junit.Assert.*;
 
