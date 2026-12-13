@@ -18,6 +18,7 @@ web/public/games/**/*.log
 node_modules/
 android/app/build/
 android/build/
+.gradle/
 android/.gradle/
 android/.idea/
 android/local.properties

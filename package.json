@@ -6,7 +6,7 @@
   "scripts": {
     "sync": "cap sync android",
     "open": "cap open android",
-    "apk": "cap sync android && cd android && ./gradlew assembleDebug"
+    "apk": "cap sync android && ./gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.4",
