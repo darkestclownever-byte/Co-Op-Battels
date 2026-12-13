@@ -1,0 +1,91 @@
+name: Build Android APK
+
+# Builds the Co-Op Battels APK in the cloud. Nothing needs to be installed
+# on your computer: open the run in the Actions tab and download the APK.
+#
+# Runs:
+#   - manually: Actions tab → "Build Android APK" → Run workflow
+#   - on every push to main that changes web/ or mobile/
+#   - when you push a tag like v1.0.0 → also publishes a GitHub Release with the APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'mobile/**'
+      - '.github/workflows/android-apk.yml'
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write   # needed only to publish releases for tags
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Set up Java 17 (for Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install npm dependencies (Capacitor CLI)
+        run: npm ci
+
+      - name: Copy web app into the Android project
+        run: npx cap sync android
+
+      - name: Accept Android SDK licences
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Build debug APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/out/CoOpBattels-${GITHUB_SHA::7}.apk"
+          echo "APK_PATH=$RUNNER_TEMP/out/CoOpBattels-${GITHUB_SHA::7}.apk" >> "$GITHUB_ENV"
+
+      - name: Upload APK (download from the run page)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CoOpBattels-apk
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "$APK_PATH" \
+            --title "Co-Op Battels ${GITHUB_REF_NAME}" \
+            --notes "Android APK built from commit ${GITHUB_SHA::7}. Install it on your phone after allowing installs from unknown sources."
