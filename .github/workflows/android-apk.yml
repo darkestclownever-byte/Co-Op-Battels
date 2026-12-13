@@ -1,7 +1,7 @@
 name: Build Android APK
 
-# Builds the Co-Op Battels APK in the cloud. Nothing needs to be installed
-# on your computer: open the run in the Actions tab and download the APK.
+# Builds the Co-Op Battels APK in the cloud. The Gradle build copies web/ into
+# the app and vendors Capacitor's Android runtime, so no npm step is needed.
 #
 # Runs:
 #   - manually: Actions tab → "Build Android APK" → Run workflow
@@ -16,6 +16,7 @@ on:
       - 'web/**'
       - 'app/**'
       - 'capacitor-cordova-android-plugins/**'
+      - 'capacitor-android/**'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
@@ -38,24 +39,11 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: package-lock.json
-
       - name: Set up Java 17 (for Gradle)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
-      - name: Install npm dependencies (Capacitor CLI)
-        run: npm ci
-
-      - name: Copy web app into the Android project
-        run: npx cap sync android
 
       - name: Accept Android SDK licences
         run: |
