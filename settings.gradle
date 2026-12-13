@@ -1,12 +1,12 @@
 // Root Gradle project: run ./gradlew (or open this folder in Android Studio).
-// The Android app module lives in app/.
+// The Android app module lives in app/. Capacitor's Android runtime is vendored in capacitor-android/.
 rootProject.name = 'Co-Op-Battels'
 
 include ':app'
 project(':app').projectDir = new File(rootDir, 'app')
 
 include ':capacitor-android'
-project(':capacitor-android').projectDir = new File(rootDir, 'node_modules/@capacitor/android/capacitor')
+project(':capacitor-android').projectDir = new File(rootDir, 'capacitor-android')
 
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File(rootDir, 'capacitor-cordova-android-plugins')
