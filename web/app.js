@@ -158,6 +158,7 @@
       chessBooted = false;
     }
     els.frameWrap.classList.remove('on');
+    document.body.classList.remove('pad-on');
   }
 
   function stopCurrent() {
@@ -247,6 +248,7 @@
     runtimeCanvas.height = 600;
     els.frameWrap.appendChild(runtimeCanvas);
     els.frameWrap.classList.add('on');
+    document.body.classList.add('pad-on');
 
     try {
       runtime = window.GameRuntimes[g.runtime]({
@@ -388,4 +390,32 @@
     current: () => current,
     games: GAMES
   };
+})();
+
+// ------------------------------------------------- on-screen touch controls
+// Canvas games (car, runner) read keyboard events. The pad fires the same
+// KeyboardEvents, so the games need no changes.
+(function setupTouchPad() {
+  const pad = document.getElementById('touchpad');
+  if (!pad) return;
+  const fire = (type, code) => {
+    window.dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true }));
+  };
+  pad.querySelectorAll('button[data-key]').forEach((btn) => {
+    const code = btn.dataset.key;
+    if (btn.dataset.tap) {
+      btn.addEventListener('click', () => { fire('keydown', code); fire('keyup', code); });
+      return;
+    }
+    const down = (e) => { e.preventDefault(); btn.classList.add('down'); fire('keydown', code); };
+    const up = (e) => { if (e) e.preventDefault(); btn.classList.remove('down'); fire('keyup', code); };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointerleave', up);
+    btn.addEventListener('pointercancel', up);
+  });
+  // Stop sticky keys if the page loses focus mid-press.
+  window.addEventListener('blur', () => {
+    pad.querySelectorAll('button[data-key]').forEach((b) => fire('keyup', b.dataset.key));
+  });
 })();

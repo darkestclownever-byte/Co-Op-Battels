@@ -554,3 +554,38 @@ button { font-family: inherit; }
   .stage-head { flex-wrap: wrap; }
   .actions .label { display: none; }
 }
+
+
+/* ------------------------------------------------ PWA / touch controls */
+.touchpad {
+  display: none;
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;   /* only the buttons catch touches */
+  z-index: 50;
+}
+body.pad-on .touchpad { display: flex; }
+@media (pointer: fine) and (min-width: 881px) {
+  body.pad-on .touchpad { display: none; }   /* desktop keeps the keyboard */
+}
+.touchpad > div { display: flex; gap: 10px; pointer-events: none; }
+.touchpad button {
+  pointer-events: auto;
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.28);
+  background: rgba(10,16,30,.55);
+  color: #e8f1ff;
+  font: 700 18px/1 system-ui, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  backdrop-filter: blur(4px);
+}
+.touchpad button.down { background: rgba(80,160,255,.55); border-color: #8fd0ff; }
+.pad-act button:first-child { width: 88px; border-radius: 34px; font-size: 14px; }
+.pad-act button:last-child { width: 56px; height: 56px; }
