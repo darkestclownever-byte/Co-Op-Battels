@@ -55,9 +55,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   ok($('setupModal').classList.contains('hidden'), 'setup modal closed after start');
   ok(doc.querySelectorAll('.token').length === 16, '16 tokens created');
-  ok(doc.querySelectorAll('.token svg').length === 16, 'each token renders a pawn SVG');
-  ok(doc.querySelectorAll('.token .pn-ball').length === 16, 'each pawn has a sphere');
-  ok(doc.querySelectorAll('.token .pn-cone').length === 16, 'each pawn has a cone');
+  ok(doc.querySelectorAll('.token svg').length === 16, 'each token renders a pin SVG');
+  ok(doc.querySelectorAll('.token .pn-dot').length === 16, 'each pin has a sphere');
+  ok(doc.querySelectorAll('.token .pn-body').length === 16, 'each pin has a cone body');
+  ok(doc.querySelectorAll('.corner').length === 4, '4 corner UI boxes');
+  ok(doc.querySelectorAll('.corner .pin-badge svg').length === 4, '4 corner pin badges');
+  ok(doc.querySelectorAll('.socket').length === 16, '16 base sockets');
+  ok(doc.querySelector('.name-tag.red').textContent === 'daniel', 'red base shows name daniel');
+  ok(doc.querySelector('.name-tag.yellow').textContent === 'john', 'yellow base shows name john');
+  ok(doc.querySelectorAll('.corner.active').length === 1, 'exactly one active corner');
+  ok(!!doc.querySelector('.corner.active .dice') || !!doc.querySelector('.corner.tl .dice'),
+     'dice is docked in a corner');
   ok($('log').children.length > 0, 'log has entries');
   ok(window.eval('state.seats.length') === 4, '4 seats');
 
@@ -133,7 +141,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(st.seats.some(s => s.tokens.some(t => t > -1)), 'tokens active during auto-play: ' +
      JSON.stringify(st.seats.map(s => s.tokens)));
   ok($('log').children.length >= 3, 'log grew: ' + $('log').children.length + ' entries');
-  ok($('playerList').children.length === st.seats.length, 'player list matches seats');
+  ok(doc.querySelectorAll('.corner:not(.off)').length === st.seats.length, 'active corners match seats');
   ok(doc.querySelectorAll('.token').length === 16, 'still 16 token elements');
 
   ok(errors.length === 0, 'no runtime errors during run' + (errors.length ? ' → ' + errors[0] : ''));

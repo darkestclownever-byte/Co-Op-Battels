@@ -42,15 +42,13 @@ const FIN_SPOTS = {
   blue:  [[7.25,6.70],[7.25,7.30],[7.85,6.70],[7.85,7.30]]
 };
 
-/* pawn shape: a sphere resting on a cone (colours come from CSS vars) */
+/* token shape: map-pin — a sphere resting on a cone, with a soft shadow */
 const PAWN_SVG = `
 <svg viewBox="0 0 46 62" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <ellipse class="pn-base" cx="23" cy="55.5" rx="17.5" ry="5.5"/>
-  <path class="pn-cone" d="M16.5 23 H29.5 L38 51.5 Q39.5 56 34 56.5 H12 Q6.5 56 8 51.5 Z"/>
-  <path class="pn-shine" d="M20.5 24.5 H26 L30.5 54.5 H16 Z"/>
-  <circle class="pn-ball" cx="23" cy="16" r="13.5"/>
-  <path class="pn-shade" d="M10.3 20.5 A13.5 13.5 0 0 0 35.7 20.5 Z"/>
-  <ellipse class="pn-glint" cx="18" cy="10.5" rx="5" ry="3.6" transform="rotate(-20 18 10.5)"/>
+  <ellipse class="pn-shadow" cx="23" cy="57.5" rx="13" ry="4"/>
+  <path class="pn-body" d="M9 19 C9 32 14 40 23 55 C32 40 37 32 37 19 A14 14 0 1 0 9 19 Z"/>
+  <circle class="pn-dot" cx="23" cy="19" r="9.5"/>
+  <ellipse class="pn-glint" cx="18.5" cy="14.5" rx="3.8" ry="2.7" transform="rotate(-20 18.5 14.5)"/>
 </svg>`;
 
 /* seat order for 2/3/4 players (indices into PLAYERS) */
@@ -121,15 +119,37 @@ function buildBoard(){
     }
   }
 
-  /* base yards */
+  /* base yards: coloured block + white yard + sockets + name tag */
   PLAYERS.forEach(p => {
     const [br,bc] = p.base;
     const base = document.createElement('div');
     base.className = 'base ' + p.color;
     base.style.left  = (bc/15*100) + '%';
     base.style.top   = (br/15*100) + '%';
-    base.innerHTML = '<div class="yard"></div>';
+
+    const yard = document.createElement('div');
+    yard.className = 'yard';
+    [[2,2],[2,4],[4,2],[4,4]].forEach(([sr,sc]) => {
+      const sock = document.createElement('div');
+      sock.className = 'socket';
+      sock.style.left = (((sr - 1) + 0.5) / 4 * 100) + '%';
+      sock.style.top  = (((sc - 1) + 0.5) / 4 * 100) + '%';
+      yard.appendChild(sock);
+    });
+    base.appendChild(yard);
+
+    const tag = document.createElement('div');
+    tag.className = 'name-tag ' + p.color;
+    base.appendChild(tag);
+
     $('board').appendChild(base);
+  });
+
+  /* pin badges in the four corners */
+  const cornerOf = { red:'tl', green:'tr', blue:'bl', yellow:'br' };
+  PLAYERS.forEach(p => {
+    const badge = document.querySelector(`.corner.${cornerOf[p.color]} .pin-badge`);
+    if(badge) badge.innerHTML = PAWN_SVG;
   });
 
   /* centre */
@@ -150,7 +170,8 @@ function buildBoard(){
    SETUP SCREEN
    ============================================================ */
 let setupCount = 4;
-let setupKinds = ['human','bot','bot','bot'];   // per colour
+let setupKinds  = ['human','bot','bot','bot'];                 // per colour index
+let setupNames  = ['daniel','sandy','john','vinay'];           // red, green, yellow, blue
 
 function buildSeats(){
   const wrap = $('seats');
@@ -161,11 +182,15 @@ function buildSeats(){
     seat.dataset.i = i;
     seat.innerHTML = `
       <span class="chip" style="background:var(--${p.color})"></span>
-      <span class="sname">${p.name}</span>
+      <input class="nameIn" maxlength="12" value="${setupNames[i]}" aria-label="${p.name} name">
       <span class="kind">
         <button data-k="human" class="${setupKinds[i]==='human'?'on':''}">Human</button>
         <button data-k="bot"   class="${setupKinds[i]==='bot'?'on':''}">Bot</button>
       </span>`;
+    seat.querySelector('.nameIn').addEventListener('input', e => {
+      setupNames[i] = e.target.value;
+      updateNames();
+    });
     seat.querySelectorAll('.kind button').forEach(btn => {
       btn.addEventListener('click', () => {
         if(seat.classList.contains('off')) return;
@@ -192,7 +217,7 @@ function newGame(){
     order,
     seats: order.map(ci => ({
       color: PLAYERS[ci].color,
-      name: PLAYERS[ci].name,
+      name: (setupNames[ci] || '').trim() || PLAYERS[ci].name,
       type: setupKinds[ci],
       startIdx: PLAYERS[ci].start,
       tokens: [-1,-1,-1,-1]
@@ -527,42 +552,83 @@ function renderTokensHighlight(){
   state.moves.forEach(ti => tokenEls[state.turn][ti].classList.add('movable'));
 }
 
-function updatePanel(){
-  const seat = cur();
-  const pl = curPlayer();
-  $('turnDot').style.background = `var(--${seat.color})`;
+/* name tags on the bases (setup defaults before the game, seat names during) */
+function updateNames(){
+  PLAYERS.forEach((p, i) => {
+    const tag = document.querySelector('.name-tag.' + p.color);
+    if(!tag) return;
+    let show = true;
+    let txt = (setupNames[i] || '').trim() || p.name;
+    if(state){
+      const si = state.order.indexOf(i);
+      if(si === -1) show = false;
+      else txt = state.seats[si].name;
+    }
+    tag.classList.toggle('hidden', !show);
+    tag.textContent = txt;
 
-  const subs = {
-    idle:    seat.type === 'bot' ? 'Bot is thinking…' : 'Roll the dice',
-    rolling: 'Rolling…',
-    choose:  seat.type === 'bot' ? 'Bot is choosing…' : 'Pick a glowing token',
-    moving:  '…',
-    over:    'Game over'
-  };
-  $('turnName').textContent = `${seat.name}'s turn`;
-  $('turnSub').textContent = subs[state.phase] || '';
-
-  const dice = $('diceBtn');
-  dice.disabled = !(state.phase === 'idle' && seat.type === 'human');
-  $('hint').innerHTML = state.phase === 'idle' && seat.type === 'human'
-    ? 'Press the dice or hit <kbd>Space</kbd>'
-    : (state.phase === 'choose' && seat.type === 'human' ? 'Click a glowing token' : '&nbsp;');
-
-  /* players list */
-  const ul = $('playerList');
-  ul.innerHTML = '';
-  state.seats.forEach((s, i) => {
-    const home = s.tokens.filter(t => t === CENTER_HOME).length;
-    const out  = s.tokens.filter(t => t >= 0 && t < CENTER_HOME).length;
-    const li = document.createElement('li');
-    if(i === state.turn) li.classList.add('active');
-    li.innerHTML = `
-      <span class="dot" style="background:var(--${s.color})"></span>
-      <span class="pname">${s.name}</span>
-      ${s.type === 'bot' ? '<span class="badge">BOT</span>' : ''}
-      <span class="pstats">🏁 ${home}/4 · ${out} out</span>`;
-    ul.appendChild(li);
+    /* keep the corner info card in sync too */
+    const corner = document.querySelector(`.corner[data-color="${p.color}"]`);
+    if(corner){
+      corner.querySelector('.nm').textContent = txt;
+      if(!state) corner.classList.remove('off');
+    }
   });
+}
+
+function updatePanel(){
+  const dice = $('diceBtn');
+
+  if(!state){
+    updateNames();
+    document.querySelectorAll('.corner').forEach(c => {
+      c.classList.remove('active');
+      const slot = c.querySelector('.slot');
+      slot.classList.toggle('has-dice', dice.parentElement === slot);
+    });
+    $('status').textContent = 'Set up your game';
+    return;
+  }
+
+  const seat = cur();
+
+  /* corners: hide unused colours, mark active, home counts, dock the dice */
+  document.querySelectorAll('.corner').forEach(corner => {
+    const col = corner.dataset.color;
+    const si = state.seats.findIndex(s => s.color === col);
+    corner.classList.toggle('off', si === -1);
+    if(si === -1) return;
+
+    const home = state.seats[si].tokens.filter(t => t === CENTER_HOME).length;
+    corner.querySelector('.hc').textContent = '🏠 ' + home + '/4';
+
+    const active = si === state.turn && state.phase !== 'over';
+    corner.classList.toggle('active', active);
+    const slot = corner.querySelector('.slot');
+    const shouldDock = active || (state.phase === 'over' && si === state.turn);
+    if(shouldDock){
+      if(dice.parentElement !== slot) slot.appendChild(dice);
+      slot.classList.add('has-dice');
+    } else if(dice.parentElement === slot){
+      slot.classList.remove('has-dice');
+    } else {
+      slot.classList.remove('has-dice');
+    }
+  });
+
+  /* status line */
+  const subs = {
+    idle:    seat.type === 'bot' ? 'Bot is thinking…' : '🎲 Roll the dice (or press Space)',
+    rolling: 'Rolling…',
+    choose:  seat.type === 'bot' ? 'Bot is choosing…' : '✨ Click a glowing token',
+    moving:  '…',
+    over:    '🏆 Game over'
+  };
+  $('status').textContent = `${seat.name}'s turn — ${subs[state.phase] || ''}`;
+
+  dice.disabled = !(state.phase === 'idle' && seat.type === 'human');
+
+  updateNames();
 }
 
 function renderAll(){
@@ -597,6 +663,7 @@ function showWin(si){
    ============================================================ */
 function wire(){
   showFace(6);
+  updatePanel();          // docks the dice + default names before any game
 
   $('diceBtn').addEventListener('click', rollDice);
   document.addEventListener('keydown', e => {
