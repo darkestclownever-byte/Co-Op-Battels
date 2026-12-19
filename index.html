@@ -4,15 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ludo — Co-Op Battels</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
 <div class="stage">
   <!-- ===== Board ===== -->
   <div class="board" id="board">
-    <div class="grid" id="grid"></div>
-    <!-- base yards, sockets, name tags, centre, tokens injected by JS -->
+    <div class="clip" id="clip">
+      <div class="grid" id="grid"></div>
+      <!-- base yards, sockets, name tags, centre, tokens injected by JS -->
+    </div>
 
     <!-- corner UI: pin badge + slot (dice / info) + turn arrow -->
     <div class="corner tl" data-color="red">
@@ -21,39 +23,39 @@
         <button class="dice" id="diceBtn" aria-label="Roll dice"></button>
         <div class="info"><span class="nm">daniel</span><span class="hc">🏠 0/4</span></div>
       </div>
-      <div class="arrow"></div>
+      <div class="turn-arrow"></div>
     </div>
     <div class="corner tr" data-color="green">
       <div class="pin-badge"></div>
       <div class="slot">
         <div class="info"><span class="nm">sandy</span><span class="hc">🏠 0/4</span></div>
       </div>
-      <div class="arrow"></div>
+      <div class="turn-arrow"></div>
     </div>
     <div class="corner bl" data-color="blue">
       <div class="pin-badge"></div>
       <div class="slot">
         <div class="info"><span class="nm">vinay</span><span class="hc">🏠 0/4</span></div>
       </div>
-      <div class="arrow"></div>
+      <div class="turn-arrow"></div>
     </div>
     <div class="corner br" data-color="yellow">
       <div class="pin-badge"></div>
       <div class="slot">
         <div class="info"><span class="nm">john</span><span class="hc">🏠 0/4</span></div>
       </div>
-      <div class="arrow"></div>
+      <div class="turn-arrow"></div>
     </div>
   </div>
 
-  <div class="status" id="status">Set up your game</div>
+  <div class="status-row">
+    <div class="status" id="status">Set up your game</div>
+    <button class="newbtn" id="newGameBtn">⟲ New Game</button>
+  </div>
 </div>
 
 <!-- floating log -->
 <div class="log" id="log"></div>
-
-<!-- new game -->
-<button class="newbtn" id="newGameBtn">⟲ New Game</button>
 
 <!-- ===== Setup modal ===== -->
 <div class="modal" id="setupModal">
@@ -85,6 +87,6 @@
   </div>
 </div>
 
-<script src="ludo.js?v=4"></script>
+<script src="ludo.js?v=5"></script>
 </body>
 </html>

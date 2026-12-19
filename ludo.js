@@ -142,14 +142,17 @@ function buildBoard(){
     tag.className = 'name-tag ' + p.color;
     base.appendChild(tag);
 
-    $('board').appendChild(base);
+    $('clip').appendChild(base);
   });
 
-  /* pin badges in the four corners */
+  /* pin badges in the four corners (with the player's colours) */
   const cornerOf = { red:'tl', green:'tr', blue:'bl', yellow:'br' };
   PLAYERS.forEach(p => {
     const badge = document.querySelector(`.corner.${cornerOf[p.color]} .pin-badge`);
-    if(badge) badge.innerHTML = PAWN_SVG;
+    if(badge){
+      badge.classList.add('tok-' + p.color);
+      badge.innerHTML = PAWN_SVG;
+    }
   });
 
   /* centre */
@@ -157,13 +160,13 @@ function buildBoard(){
   centre.className = 'centre';
   centre.innerHTML = ['green','yellow','blue','red']
     .map(c => `<div class="tri ${c}"></div>`).join('');
-  $('board').appendChild(centre);
+  $('clip').appendChild(centre);
 
   /* tokens layer */
   const layer = document.createElement('div');
   layer.className = 'tokens';
   layer.id = 'tokensLayer';
-  $('board').appendChild(layer);
+  $('clip').appendChild(layer);
 }
 
 /* ============================================================
@@ -267,8 +270,8 @@ function showFace(v){
   for(let i=0;i<9;i++){
     const d = document.createElement('span');
     d.className = 'pip' + (PIPS[v].includes(i) ? ' on' : '');
-    d.style.left = (12.5 + (i % 3) * 25) + 'px';
-    d.style.top  = (12.5 + ((i / 3) | 0) * 25) + 'px';
+    d.style.left = (4 + (i % 3) * 21) + 'px';
+    d.style.top  = (4 + ((i / 3) | 0) * 21) + 'px';
     f.appendChild(d);
   }
 }

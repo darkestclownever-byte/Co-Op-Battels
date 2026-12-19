@@ -30,22 +30,28 @@ body{
   min-height:100vh;
   display:flex; flex-direction:column;
   align-items:center; justify-content:center;
-  padding:26px 10px 90px;
+  padding:74px 10px 96px;
 }
 
 /* ---------- board ---------- */
 .board{
   position:relative;
-  width:min(94vw, 76vh, 600px);
+  width:min(80vw, 74vh, 580px);
   aspect-ratio:1/1;
   background:#fff;
   border:7px solid var(--gold);
   border-radius:18px;
-  overflow:hidden;
+  /* corners overhang outside the board — clipping lives in .clip */
+  overflow:visible;
   box-shadow:0 18px 40px rgba(0,0,0,.45);
   user-select:none;
   -webkit-user-select:none;
   touch-action:manipulation;
+}
+.clip{
+  position:absolute; inset:0;
+  overflow:hidden;
+  border-radius:11px;
 }
 .grid{
   position:absolute; inset:0;
@@ -114,18 +120,21 @@ body{
 .base.blue   .socket{ background:var(--blue); }
 .base.yellow .socket{ background:var(--yellow); }
 
-/* player names on the base */
+/* player names on the base (outer strip, below the corner boxes) */
 .name-tag{
   position:absolute; left:0; right:0;
   text-align:center;
-  font-weight:800; font-size:15px; letter-spacing:.4px;
+  font-weight:800; font-size:13.5px; letter-spacing:.4px;
   color:#fff;
-  text-shadow:0 1px 0 rgba(0,0,0,.55), 0 0 5px rgba(0,0,0,.55);
+  text-shadow:
+    -1px 0 #000, 1px 0 #000, 0 -1px #000, 0 1px #000,
+     1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000,
+     0 0 5px rgba(0,0,0,.65);
   pointer-events:none;
   z-index:1;
 }
-.name-tag.red,   .name-tag.green { top:1.5%; }
-.name-tag.blue,  .name-tag.yellow{ bottom:1.5%; }
+.name-tag.red,   .name-tag.green { top:9%; }
+.name-tag.blue,  .name-tag.yellow{ bottom:9%; }
 .name-tag.hidden{ display:none; }
 
 /* centre */
@@ -157,10 +166,11 @@ body{
 }
 .token svg{ display:block; width:100%; height:auto; overflow:visible; }
 
-.token.tok-red   { --c1:#ff8086; --c2:#e0202a; --cd:#8e0d14; }
-.token.tok-green { --c1:#66e48a; --c2:#18b83f; --cd:#0a6b24; }
-.token.tok-blue  { --c1:#7cc1ff; --c2:#1e88e5; --cd:#0b4f92; }
-.token.tok-yellow{ --c1:#ffe37a; --c2:#f7c51e; --cd:#a87f05; }
+/* colour vars for tokens AND corner pin badges */
+.tok-red   { --c1:#ff8086; --c2:#e0202a; --cd:#8e0d14; }
+.tok-green { --c1:#66e48a; --c2:#18b83f; --cd:#0a6b24; }
+.tok-blue  { --c1:#7cc1ff; --c2:#1e88e5; --cd:#0b4f92; }
+.tok-yellow{ --c1:#ffe37a; --c2:#f7c51e; --cd:#a87f05; }
 
 /* pawn parts */
 .pn-shadow{ fill:var(--cd); opacity:.5; }
@@ -183,21 +193,21 @@ body{
 .token.finished{ transform:translate(-50%,-70%) scale(.58); }
 .token.hop{ z-index:6; }
 
-/* ---------- corner UI (badge + slot + arrow) ---------- */
+/* ---------- corner UI (badge + slot + arrow) — overhangs the board corners ---------- */
 .corner{
   position:absolute;
   display:flex; gap:6px; align-items:center;
   z-index:8;
 }
-.corner.tl{ top:8px; left:8px; }
-.corner.tr{ top:8px; right:8px; flex-direction:row-reverse; }
-.corner.bl{ bottom:8px; left:8px; }
-.corner.br{ bottom:8px; right:8px; flex-direction:row-reverse; }
+.corner.tl{ top:-60px; left:-60px; }
+.corner.tr{ top:-60px; right:-60px; flex-direction:row-reverse; }
+.corner.bl{ bottom:-60px; left:-60px; }
+.corner.br{ bottom:-60px; right:-60px; flex-direction:row-reverse; }
 .corner.off{ display:none; }
 
 .pin-badge{
-  width:54px; height:54px;
-  border-radius:12px;
+  width:44px; height:44px;
+  border-radius:10px;
   background:#2a52c9;
   border:2px solid rgba(0,0,0,.4);
   box-shadow:0 3px 7px rgba(0,0,0,.35);
@@ -205,13 +215,13 @@ body{
   padding-bottom:3px;
   flex:none;
 }
-.pin-badge svg{ width:66%; height:auto; display:block; overflow:visible;
+.pin-badge svg{ width:68%; height:auto; display:block; overflow:visible;
   filter:drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 
 .slot{
-  width:92px; height:92px;
-  border-radius:14px;
-  background:#fdeef1;
+  width:78px; height:78px;
+  border-radius:13px;
+  background:#fbf5f3;
   border:3px solid #ccc;
   position:relative;
   display:flex; align-items:center; justify-content:center;
@@ -227,30 +237,30 @@ body{
 .slot .info{
   position:absolute; inset:0;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:3px;
+  gap:2px;
   pointer-events:none;
 }
 .slot.has-dice .info{ visibility:hidden; }
-.info .nm{ font-weight:800; font-size:13px; color:#333; max-width:84px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.info .hc{ font-size:12px; color:#777; font-weight:700; }
+.info .nm{ display:none; }                 /* names live on the bases, like the reference */
+.info .hc{ font-size:11.5px; color:#888; font-weight:700; }
 
 /* orange turn arrow pointing at the dice */
-.arrow{
+.turn-arrow{
   position:absolute;
   top:50%;
-  width:30px; height:26px;
+  width:26px; height:22px;
   background:#ff9f1c;
   display:none;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
 }
-.corner.active .arrow{ display:block; }
-.corner.tl .arrow, .corner.bl .arrow{
-  right:-40px;
+.corner.active .turn-arrow{ display:block; }
+.corner.tl .turn-arrow, .corner.bl .turn-arrow{
+  right:-36px;
   clip-path:polygon(0 50%, 38% 0, 38% 30%, 100% 30%, 100% 70%, 38% 70%, 38% 100%);
   animation:nudgeL .8s ease-in-out infinite;
 }
-.corner.tr .arrow, .corner.br .arrow{
-  left:-40px;
+.corner.tr .turn-arrow, .corner.br .turn-arrow{
+  left:-36px;
   clip-path:polygon(100% 50%, 62% 0, 62% 30%, 0 30%, 0 70%, 62% 70%, 62% 100%);
   animation:nudgeR .8s ease-in-out infinite;
 }
@@ -260,11 +270,11 @@ body{
 /* ---------- dice ---------- */
 .dice{
   position:relative;
-  width:84px; height:84px;
+  width:68px; height:68px;
   background:linear-gradient(145deg,#ffffff,#eceae4);
   border:3px solid var(--ink);
-  border-radius:14px;
-  box-shadow:0 5px 0 #b9b5ac, 0 9px 14px rgba(0,0,0,.25);
+  border-radius:12px;
+  box-shadow:0 4px 0 #b9b5ac, 0 8px 12px rgba(0,0,0,.25);
   cursor:pointer;
   transition:transform .08s, box-shadow .08s;
 }
@@ -274,7 +284,7 @@ body{
 
 .pip{
   position:absolute;
-  width:13px; height:13px;
+  width:12px; height:12px;
   border-radius:50%;
   background:transparent;
 }
@@ -299,8 +309,13 @@ body{
 }
 
 /* ---------- status / log / new game ---------- */
+.status-row{
+  margin-top:14px;
+  display:flex; align-items:center; gap:14px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
 .status{
-  margin-top:12px;
   color:#eaf0ff;
   font-size:14.5px; font-weight:700;
   text-shadow:0 1px 3px rgba(0,0,0,.5);
@@ -328,16 +343,15 @@ body{
 .log p:first-child{ opacity:1; color:#fff; font-weight:700; }
 
 .newbtn{
-  position:fixed; z-index:30;
-  top:12px; right:14px;
-  font:700 13px/1 inherit;
-  padding:9px 14px;
+  font:700 12.5px/1 inherit;
+  padding:8px 13px;
   border:2px solid var(--ink);
-  border-radius:11px;
+  border-radius:10px;
   background:var(--gold);
   color:var(--ink);
   cursor:pointer;
   box-shadow:0 3px 0 #b98a06;
+  flex:none;
 }
 .newbtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #b98a06; }
 
