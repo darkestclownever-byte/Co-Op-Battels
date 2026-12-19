@@ -39,8 +39,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(!$('setupModal').classList.contains('hidden'), 'setup modal shown');
 
   /* dice pips */
-  ok(doc.querySelectorAll('#diceFace .pip').length === 9, 'dice face has 9 pip slots');
-  ok(doc.querySelectorAll('#diceFace .pip.on').length === 6, 'initial face shows 6 pips');
+  ok(doc.querySelectorAll('#diceBtn .pip').length === 9, 'dice face has 9 pip slots');
+  ok(doc.querySelectorAll('#diceBtn .pip.on').length === 6, 'initial face shows 6 pips');
 
   /* deterministic dice: biased toward 6s so bots deploy tokens quickly */
   let n = 0;
@@ -55,6 +55,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   ok($('setupModal').classList.contains('hidden'), 'setup modal closed after start');
   ok(doc.querySelectorAll('.token').length === 16, '16 tokens created');
+  ok(doc.querySelectorAll('.token svg').length === 16, 'each token renders a pawn SVG');
+  ok(doc.querySelectorAll('.token .pn-ball').length === 16, 'each pawn has a sphere');
+  ok(doc.querySelectorAll('.token .pn-cone').length === 16, 'each pawn has a cone');
   ok($('log').children.length > 0, 'log has entries');
   ok(window.eval('state.seats.length') === 4, '4 seats');
 

@@ -36,11 +36,22 @@ const CENTER_HOME = 56;
 
 /* finished-token cluster inside each triangle (rowFloat, colFloat) */
 const FIN_SPOTS = {
-  red:   [[6.85,6.40],[7.15,6.40],[6.85,6.72],[7.15,6.72]],
-  green: [[6.40,6.85],[6.40,7.15],[6.72,6.85],[6.72,7.15]],
-  yellow:[[6.85,7.28],[7.15,7.28],[6.85,7.60],[7.15,7.60]],
-  blue:  [[7.28,6.85],[7.60,6.85],[7.28,7.15],[7.60,7.15]]
+  red:   [[6.70,6.35],[7.30,6.35],[6.70,6.95],[7.30,6.95]],
+  green: [[6.35,6.70],[6.35,7.30],[6.95,6.70],[6.95,7.30]],
+  yellow:[[6.70,7.25],[7.30,7.25],[6.70,7.85],[7.30,7.85]],
+  blue:  [[7.25,6.70],[7.25,7.30],[7.85,6.70],[7.85,7.30]]
 };
+
+/* pawn shape: a sphere resting on a cone (colours come from CSS vars) */
+const PAWN_SVG = `
+<svg viewBox="0 0 46 62" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse class="pn-base" cx="23" cy="55.5" rx="17.5" ry="5.5"/>
+  <path class="pn-cone" d="M16.5 23 H29.5 L38 51.5 Q39.5 56 34 56.5 H12 Q6.5 56 8 51.5 Z"/>
+  <path class="pn-shine" d="M20.5 24.5 H26 L30.5 54.5 H16 Z"/>
+  <circle class="pn-ball" cx="23" cy="16" r="13.5"/>
+  <path class="pn-shade" d="M10.3 20.5 A13.5 13.5 0 0 0 35.7 20.5 Z"/>
+  <ellipse class="pn-glint" cx="18" cy="10.5" rx="5" ry="3.6" transform="rotate(-20 18 10.5)"/>
+</svg>`;
 
 /* seat order for 2/3/4 players (indices into PLAYERS) */
 const SEAT_SETS = { 2:[0,2], 3:[0,1,2], 4:[0,1,2,3] };
@@ -210,6 +221,7 @@ function createTokenEls(){
       const el = document.createElement('div');
       el.className = 'token tok-' + seat.color;
       el.dataset.seat = si; el.dataset.tok = ti;
+      el.innerHTML = PAWN_SVG;
       el.addEventListener('click', () => onTokenClick(si, ti));
       layer.appendChild(el);
       return el;
@@ -225,11 +237,13 @@ const PIPS = {
   1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]
 };
 function showFace(v){
-  const f = $('diceFace');
+  const f = $('diceBtn');
   f.innerHTML = '';
   for(let i=0;i<9;i++){
     const d = document.createElement('span');
     d.className = 'pip' + (PIPS[v].includes(i) ? ' on' : '');
+    d.style.left = (12.5 + (i % 3) * 25) + 'px';
+    d.style.top  = (12.5 + ((i / 3) | 0) * 25) + 'px';
     f.appendChild(d);
   }
 }

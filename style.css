@@ -120,28 +120,30 @@ body{
 .tri.blue  { background:var(--blue);   clip-path:polygon(0 100%, 100% 100%, 50% 50%); }
 .tri.red   { background:var(--red);    clip-path:polygon(0 0, 0 100%, 50% 50%); }
 
-/* ---------- tokens ---------- */
+/* ---------- tokens: pawn = sphere resting on a cone ---------- */
 .tokens{ position:absolute; inset:0; z-index:5; pointer-events:none; }
 .token{
   position:absolute;
-  width:5.7%; aspect-ratio:1/1;
-  border-radius:50%;
+  width:8.2%;
   transform:translate(-50%,-50%);
-  transition:left .13s linear, top .13s linear, transform .12s ease;
-  border:2px solid rgba(0,0,0,.85);
-  box-shadow:
-    0 3px 6px rgba(0,0,0,.35),
-    inset 0 -4px 7px rgba(0,0,0,.28),
-    inset 0 3px 6px rgba(255,255,255,.35);
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255,255,255,.95) 0 14%, rgba(255,255,255,.28) 15% 26%, transparent 27%),
-    radial-gradient(circle at 50% 60%, var(--c1), var(--c2) 78%);
+  transition:left .13s linear, top .13s linear, transform .12s ease, filter .15s;
   pointer-events:none;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));
 }
-.token.tok-red   { --c1:#ff6b70; --c2:var(--red-d); }
-.token.tok-green { --c1:#6ee88c; --c2:var(--green-d); }
-.token.tok-blue  { --c1:#79c2ff; --c2:var(--blue-d); }
-.token.tok-yellow{ --c1:#ffe477; --c2:var(--yellow-d); }
+.token svg{ display:block; width:100%; height:auto; overflow:visible; }
+
+.token.tok-red   { --c1:#ff8086; --c2:#e0202a; --cd:#8e0d14; }
+.token.tok-green { --c1:#66e48a; --c2:#18b83f; --cd:#0a6b24; }
+.token.tok-blue  { --c1:#7cc1ff; --c2:#1e88e5; --cd:#0b4f92; }
+.token.tok-yellow{ --c1:#ffe37a; --c2:#f7c51e; --cd:#a87f05; }
+
+/* pawn parts (inline SVG) */
+.pn-base { fill:var(--cd); stroke:#141414; stroke-width:2.6; }
+.pn-cone { fill:var(--c2); stroke:#141414; stroke-width:2.6; stroke-linejoin:round; }
+.pn-shine{ fill:#ffffff; opacity:.25; }
+.pn-ball { fill:var(--c1); stroke:#141414; stroke-width:2.6; }
+.pn-shade{ fill:var(--cd); opacity:.32; }
+.pn-glint{ fill:#ffffff; opacity:.9; }
 
 .token.movable{
   pointer-events:auto;
@@ -150,12 +152,12 @@ body{
 }
 @keyframes pulse{
   0%,100%{ transform:translate(-50%,-50%) scale(1);
-           box-shadow:0 3px 6px rgba(0,0,0,.35), 0 0 0 0 rgba(255,255,255,.9); }
-  50%    { transform:translate(-50%,-50%) scale(1.14);
-           box-shadow:0 3px 6px rgba(0,0,0,.35), 0 0 0 5px rgba(255,255,255,.75), 0 0 16px 4px rgba(255,215,0,.8); }
+           filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)) drop-shadow(0 0 0 rgba(255,200,0,0)); }
+  50%    { transform:translate(-50%,-50%) scale(1.12);
+           filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)) drop-shadow(0 0 9px rgba(255,200,0,.95)); }
 }
 .token.stacked{ transform:translate(-50%,-50%) scale(.86); }
-.token.finished{ transform:translate(-50%,-50%) scale(.6); }
+.token.finished{ transform:translate(-50%,-50%) scale(.58); }
 .token.hop{ z-index:6; }
 
 /* ---------- panel ---------- */
@@ -186,12 +188,11 @@ body{
 .turn-text strong{ font-size:15px; }
 .turn-text span{ font-size:12px; color:#666; }
 
-/* dice */
+/* dice — pips are absolutely positioned with fixed px (no layout dependencies) */
 .dice{
+  position:relative;
   width:96px; height:96px;
   margin:2px auto;
-  padding:12px;
-  display:flex;
   background:linear-gradient(145deg,#ffffff,#e9e6df);
   border:3px solid var(--ink);
   border-radius:18px;
@@ -203,22 +204,15 @@ body{
 .dice:active:not(:disabled){ transform:translateY(3px); box-shadow:0 3px 0 #b9b5ac; }
 .dice:disabled{ cursor:default; opacity:.75; }
 
-.dice-face{
-  display:grid;
-  grid-template:repeat(3,1fr)/repeat(3,1fr);
-  gap:5px;
-  width:100%; height:100%;
-}
 .pip{
-  width:74%; aspect-ratio:1;
-  place-self:center;
+  position:absolute;
+  width:15px; height:15px;
   border-radius:50%;
   background:transparent;
-  transition:background .04s;
 }
 .pip.on{
-  background:radial-gradient(circle at 35% 30%, #555, var(--ink) 70%);
-  box-shadow:inset 0 -2px 3px rgba(255,255,255,.18), 0 1px 2px rgba(0,0,0,.4);
+  background:radial-gradient(circle at 35% 30%, #4a4a4a, #141414 72%);
+  box-shadow:inset 0 -2px 2px rgba(255,255,255,.15), 0 1px 2px rgba(0,0,0,.35);
 }
 
 /* rolling animation — the die tumbles while faces cycle */
