@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "440819982859",
+    "project_id": "co-op-battle",
+    "storage_bucket": "co-op-battle.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:440819982859:android:18b51f661aa37df4191d0e",
+        "android_client_info": {
+          "package_name": "com.ultrahacker.coop"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "440819982859-60gj2k5c6ur6ve9av210dji8b2bi5ort.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDnP9-zDkM1tgeqTIp-xEONzj4oqJk2lMc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "440819982859-60gj2k5c6ur6ve9av210dji8b2bi5ort.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
