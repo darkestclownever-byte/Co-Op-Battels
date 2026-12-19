@@ -51,6 +51,117 @@ const PAWN_SVG = `
   <ellipse class="pn-glint" cx="18.5" cy="14.5" rx="3.8" ry="2.7" transform="rotate(-20 18.5 14.5)"/>
 </svg>`;
 
+/* ---------- procedural sound effects (Web Audio API — no assets needed) ---------- */
+const SFX = (() => {
+  let ac = null, master = null, noiseBuf = null;
+
+  function ctx(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!ac){
+      try{
+        ac = new AC();
+        master = ac.createGain();
+        master.gain.value = 0.85;
+        master.connect(ac.destination);
+        const len = Math.floor(ac.sampleRate * 0.5);
+        noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }catch(e){ ac = null; return null; }
+    }
+    if(ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  }
+
+  /* filtered noise burst — clicks, clacks, scrapes */
+  function burst(t, o){
+    const a = ctx(); if(!a) return;
+    const src = a.createBufferSource();
+    src.buffer = noiseBuf; src.loop = true;
+    const f = a.createBiquadFilter();
+    f.type = o.type || 'bandpass';
+    f.frequency.value = o.freq || 2000;
+    f.Q.value = o.q || 1;
+    const g = a.createGain();
+    g.gain.setValueAtTime(o.vol || 0.3, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + o.dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t); src.stop(t + o.dur + 0.05);
+  }
+
+  /* pitched blip — taps, thuds */
+  function tone(t, o){
+    const a = ctx(); if(!a) return;
+    const osc = a.createOscillator();
+    osc.type = o.type || 'triangle';
+    osc.frequency.setValueAtTime(o.f0, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.f1), t + o.dur);
+    const g = a.createGain();
+    g.gain.setValueAtTime(o.vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + o.dur);
+    osc.connect(g); g.connect(master);
+    osc.start(t); osc.stop(t + o.dur + 0.05);
+  }
+
+  return {
+    unlock(){ ctx(); },
+
+    /* dice rattle in the cup, then the final clack as it lands */
+    diceRoll(){
+      const a = ctx(); if(!a) return;
+      const t0 = a.currentTime + 0.02;
+      for(let i = 0; i < 7; i++){
+        burst(t0 + i * 0.095 + Math.random() * 0.05, {
+          freq: 1700 + Math.random() * 2400,
+          dur: 0.045,
+          vol: 0.28 + Math.random() * 0.25,
+          q: 1.4
+        });
+      }
+      burst(t0 + 0.78, { freq: 1300, dur: 0.13, vol: 0.65, q: 0.9 });
+      tone(t0 + 0.78, { f0: 170, f1: 65, dur: 0.11, vol: 0.4, type: 'sine' });
+    },
+
+    /* a pawn tapped onto a square */
+    step(){
+      const a = ctx(); if(!a) return;
+      const t = a.currentTime;
+      tone(t, { f0: 250, f1: 120, dur: 0.08, vol: 0.3 });
+      burst(t, { freq: 3400, q: 0.8, dur: 0.03, vol: 0.22 });
+    },
+
+    /* sharp crack — one pawn knocking another off the board */
+    capture(){
+      const a = ctx(); if(!a) return;
+      const t = a.currentTime;
+      burst(t, { freq: 2600, dur: 0.09, vol: 0.7, q: 1.2 });
+      tone(t, { f0: 340, f1: 60, dur: 0.18, vol: 0.5, type: 'triangle' });
+      burst(t + 0.02, { freq: 900, q: 0.7, dur: 0.15, vol: 0.5 });
+      burst(t + 0.13, { freq: 1600, dur: 0.07, vol: 0.38 });
+    },
+
+    /* continuous scrape while a captured pawn slides back home */
+    slide(ms){
+      const a = ctx(); if(!a) return;
+      const t = a.currentTime;
+      const dur = Math.max(0.25, ms / 1000);
+      const src = a.createBufferSource();
+      src.buffer = noiseBuf; src.loop = true;
+      const f = a.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = 1050; f.Q.value = 0.55;
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.07);
+      const mid = t + Math.max(0.09, dur - 0.14);
+      g.gain.setValueAtTime(0.12, mid);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t); src.stop(t + dur + 0.05);
+    }
+  };
+})();
+
 /* seat order for 2/3/4 players (indices into PLAYERS) */
 const SEAT_SETS = { 2:[0,2], 3:[0,1,2], 4:[0,1,2,3] };
 
@@ -129,13 +240,14 @@ function buildBoard(){
 
     const yard = document.createElement('div');
     yard.className = 'yard';
-    [[2,2],[2,4],[4,2],[4,4]].forEach(([sr,sc]) => {
+    /* 2×2 slot centres evenly spaced: yard spans board cells 0.9…5.1 */
+    [2.0, 4.0].forEach(row => [2.0, 4.0].forEach(col => {
       const sock = document.createElement('div');
       sock.className = 'socket';
-      sock.style.left = (((sr - 1) + 0.5) / 4 * 100) + '%';
-      sock.style.top  = (((sc - 1) + 0.5) / 4 * 100) + '%';
+      sock.style.left = ((col - 0.9) / 4.2 * 100) + '%';
+      sock.style.top  = ((row - 0.9) / 4.2 * 100) + '%';
       yard.appendChild(sock);
-    });
+    }));
     base.appendChild(yard);
 
     const tag = document.createElement('div');
@@ -215,6 +327,7 @@ function initSetup(){
    GAME FLOW
    ============================================================ */
 function newGame(){
+  SFX.unlock();                       // audio context needs the user gesture
   const order = SEAT_SETS[setupCount];
   state = {
     order,
@@ -286,6 +399,7 @@ async function rollDice(){
   dice.disabled = true;
   dice.classList.remove('landed');
   dice.classList.add('rolling');
+  SFX.diceRoll();
   for(let i=0;i<12;i++){ showFace(1 + Math.floor(Math.random()*6)); await sleep(65); }
   dice.classList.remove('rolling');
 
@@ -369,6 +483,7 @@ async function doMove(ti){
     seat.tokens[ti] = 0;
     log(`${seat.name} brings a token onto the board`);
     renderTokens();
+    SFX.step();
     await sleep(320);
   } else {
     const target = from + v;
@@ -376,6 +491,7 @@ async function doMove(ti){
     for(let p = from + 1; p <= target; p++){
       seat.tokens[ti] = p;
       renderTokens();
+      SFX.step();
       await sleep(p > 50 ? 230 : 135);   // lane steps a touch slower
     }
     if(target === CENTER_HOME){
@@ -384,17 +500,30 @@ async function doMove(ti){
     } else if(target <= 50){
       const a = absIndex(si, target);
       if(!isSafeAbs(a)){
+        const hits = [];
         state.seats.forEach((other, oi) => {
           if(oi === si) return;
           other.tokens.forEach((op, oj) => {
-            if(op >= 0 && op <= 50 && absIndex(oi, op) === a){
-              other.tokens[oj] = -1;
-              captured++;
-              log(`⚔️ ${seat.name} captured ${other.name}'s token!`);
-            }
+            if(op >= 0 && op <= 50 && absIndex(oi, op) === a) hits.push([oi, oj, op]);
           });
         });
-        if(captured){ renderTokens(); await sleep(420); }
+        if(hits.length){
+          captured = hits.length;
+          hits.forEach(([oi]) =>
+            log(`⚔️ ${seat.name} captured ${state.seats[oi].name}'s token!`));
+          SFX.capture();
+          /* the pawn walks BACK along the exact path it came from — no teleporting */
+          const totalMs = hits.reduce((s, [, , op]) => s + (op + 1) * 62 + 130, 0);
+          setTimeout(() => SFX.slide(totalMs), 150);
+          for(const [oi, oj, op] of hits){
+            for(let p = op; p >= -1; p--){
+              state.seats[oi].tokens[oj] = p;
+              renderTokens();
+              if(p >= 0) await sleep(62);
+            }
+            await sleep(130);
+          }
+        }
       }
     }
   }
@@ -497,7 +626,8 @@ function tokenPos(si, ti){
 
   if(p === -1){
     const [br,bc] = pl.base;
-    const slots = [[2,2],[2,4],[4,2],[4,4]];
+    /* slot centres at board coords 2.0 / 4.0 — equal margins all round the yard */
+    const slots = [[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]];
     return [br + slots[ti][0], bc + slots[ti][1]];
   }
   if(p === CENTER_HOME){
@@ -541,6 +671,7 @@ function renderTokens(){
       el.style.top  = ((r + 0.5) / 15 * 100) + '%';
       el.classList.toggle('stacked', !!(group && group.length > 1 && p !== CENTER_HOME));
       el.classList.toggle('finished', p === CENTER_HOME);
+      el.classList.toggle('inbase', p === -1);
     });
   });
 }

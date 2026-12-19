@@ -191,6 +191,7 @@ body{
 }
 .token.stacked{ transform:translate(-50%,-70%) scale(.86); }
 .token.finished{ transform:translate(-50%,-70%) scale(.58); }
+.token.inbase{ transform:translate(-50%,-70%) scale(.92); }
 .token.hop{ z-index:6; }
 
 /* ---------- corner UI (badge + slot + arrow) — overhangs the board corners ---------- */
