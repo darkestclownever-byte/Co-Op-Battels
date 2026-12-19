@@ -658,6 +658,7 @@ function renderTokens(){
       const p = state.seats[si].tokens[ti];
       const onBoard = p >= 0 && p <= 50;
       const group = onBoard ? groups[r + ',' + c] : null;
+      const topRow = r === 0;
 
       if(group && group.length > 1){
         const idx = group.findIndex(([s,t]) => s===si && t===ti);
@@ -667,11 +668,14 @@ function renderTokens(){
         c += Math.cos(ang) * offCells;
         r += Math.sin(ang) * offCells;
       }
-      el.style.left = ((c + 0.5) / 15 * 100) + '%';
-      el.style.top  = ((r + 0.5) / 15 * 100) + '%';
+      /* keep the big pin fully inside the board — .clip cuts anything past the edge */
+      const minY = topRow ? 2.94 : 8.14;           // pin top (top-row pin is scaled) stays in
+      el.style.left = Math.min(95.8, Math.max(4.2, (c + 0.5) / 15 * 100)) + '%';
+      el.style.top  = Math.min(95.7, Math.max(minY, (r + 0.5) / 15 * 100)) + '%';
       el.classList.toggle('stacked', !!(group && group.length > 1 && p !== CENTER_HOME));
       el.classList.toggle('finished', p === CENTER_HOME);
       el.classList.toggle('inbase', p === -1);
+      el.classList.toggle('edgetop', topRow);
     });
   });
 }

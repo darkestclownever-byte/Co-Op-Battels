@@ -192,6 +192,8 @@ body{
 .token.stacked{ transform:translate(-50%,-70%) scale(.86); }
 .token.finished{ transform:translate(-50%,-70%) scale(.58); }
 .token.inbase{ transform:translate(-50%,-70%) scale(.92); }
+/* top-row pin is taller than a cell — shrink it (bottom-anchored) so the clip never cuts it */
+.token.edgetop svg{ transform:scale(.53); transform-origin:50% 100%; }
 .token.hop{ z-index:6; }
 
 /* ---------- corner UI (badge + slot + arrow) — overhangs the board corners ---------- */

@@ -128,6 +128,21 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const r2 = window.eval('state.seats[0].tokens[0]');
   ok(r2 === 13 && g2 === 0, `safe cell: both coexist (red ${r2}, green ${g2})`);
 
+  /* ---- edge-of-board pins must never be cut by the clip ---- */
+  window.eval(`
+    state.seats[0].tokens[0] = 11;   // red  → (0,7) top row
+    state.seats[3].tokens[0] = 10;   // blue → (8,0) left column
+    state.seats[1].tokens[1] = 24;   // green→ (14,7) bottom row
+    renderTokens();
+  `);
+  const tokR = window.eval('tokenEls[0][0]');
+  const tokB = window.eval('tokenEls[3][0]');
+  const tokG = window.eval('tokenEls[1][1]');
+  ok(tokR.classList.contains('edgetop'), 'row-0 pin gets edgetop (shrink) class');
+  ok(parseFloat(tokR.style.top) >= 2.9, 'row-0 pin top stays inside board: ' + tokR.style.top);
+  ok(parseFloat(tokB.style.left) >= 4.1, 'col-0 pin clamped off the left edge: ' + tokB.style.left);
+  ok(parseFloat(tokG.style.top) <= 95.8, 'row-14 pin clamped off the bottom edge: ' + tokG.style.top);
+
   /* ---- auto-play: flip everyone to bots and let it run ---- */
   window.eval(`
     state.seats.forEach(s => s.type = 'bot');
