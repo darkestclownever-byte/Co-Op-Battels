@@ -274,11 +274,11 @@ function buildBoard(){
     .map(c => `<div class="tri ${c}"></div>`).join('');
   $('clip').appendChild(centre);
 
-  /* tokens layer */
+  /* tokens layer — direct child of .board (NOT .clip) so edge pins overflow instead of being cut */
   const layer = document.createElement('div');
   layer.className = 'tokens';
   layer.id = 'tokensLayer';
-  $('clip').appendChild(layer);
+  $('board').appendChild(layer);
 }
 
 /* ============================================================
@@ -657,7 +657,6 @@ function renderTokens(){
       const p = state.seats[si].tokens[ti];
       const onBoard = p >= 0 && p <= 50;
       const group = onBoard ? groups[r + ',' + c] : null;
-      const topRow = r === 0;
 
       if(group && group.length > 1){
         const idx = group.findIndex(([s,t]) => s===si && t===ti);
@@ -667,14 +666,13 @@ function renderTokens(){
         c += Math.cos(ang) * offCells;
         r += Math.sin(ang) * offCells;
       }
-      /* keep the big pin fully inside the board — .clip cuts anything past the edge */
-      const minY = topRow ? 2.94 : 8.14;           // pin top (top-row pin is scaled) stays in
-      el.style.left = Math.min(95.8, Math.max(4.2, (c + 0.5) / 15 * 100)) + '%';
-      el.style.top  = Math.min(95.7, Math.max(minY, (r + 0.5) / 15 * 100)) + '%';
+      /* natural cell-centre positions — the layer sits outside .clip,
+         so edge pins may overflow the board and are never cut */
+      el.style.left = ((c + 0.5) / 15 * 100) + '%';
+      el.style.top  = ((r + 0.5) / 15 * 100) + '%';
       el.classList.toggle('stacked', !!(group && group.length > 1 && p !== CENTER_HOME));
       el.classList.toggle('finished', p === CENTER_HOME);
       el.classList.toggle('inbase', p === -1);
-      el.classList.toggle('edgetop', topRow);
     });
   });
 }

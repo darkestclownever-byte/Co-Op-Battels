@@ -140,10 +140,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const tokR = window.eval('tokenEls[0][0]');
   const tokB = window.eval('tokenEls[3][0]');
   const tokG = window.eval('tokenEls[1][1]');
-  ok(tokR.classList.contains('edgetop'), 'row-0 pin gets edgetop (shrink) class');
-  ok(parseFloat(tokR.style.top) >= 2.9, 'row-0 pin top stays inside board: ' + tokR.style.top);
-  ok(parseFloat(tokB.style.left) >= 4.1, 'col-0 pin clamped off the left edge: ' + tokB.style.left);
-  ok(parseFloat(tokG.style.top) <= 95.8, 'row-14 pin clamped off the bottom edge: ' + tokG.style.top);
+  ok($('tokensLayer').parentElement === $('board'), 'tokens layer outside .clip — edge pins never cut');
+  ok(Math.abs(parseFloat(tokR.style.top) - 100/30) < 0.01, 'row-0 pin at natural position: ' + tokR.style.top);
+  ok(Math.abs(parseFloat(tokB.style.left) - 100/30) < 0.01, 'col-0 pin at natural position: ' + tokB.style.left);
+  ok(Math.abs(parseFloat(tokG.style.top) - (14.5/15*100)) < 0.01, 'row-14 pin at natural position: ' + tokG.style.top);
 
   /* ---- auto-play: flip everyone to bots and let it run ---- */
   window.eval(`
