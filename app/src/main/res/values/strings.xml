@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Co-Op Battels</string>
-    <string name="title_activity_main">Co-Op Battels</string>
-    <string name="package_name">com.ultrahacker.coop</string>
-    <string name="custom_url_scheme">com.ultrahacker.coop</string>
-</resources>
