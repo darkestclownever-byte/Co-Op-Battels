@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ludo — Co-Op Battels</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <h1>🎲 Ludo</h1>
+    <p class="tagline">Classic 4-player race to the centre</p>
+  </header>
+
+  <main class="layout">
+    <!-- ===== Board ===== -->
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <div class="grid" id="grid"></div>
+        <!-- overlays (base yards, centre, tokens) are injected by JS -->
+      </div>
+    </div>
+
+    <!-- ===== Side panel ===== -->
+    <aside class="panel">
+      <div class="turn-box" id="turnBox">
+        <div class="turn-dot" id="turnDot"></div>
+        <div class="turn-text">
+          <strong id="turnName">—</strong>
+          <span id="turnSub">Roll the dice</span>
+        </div>
+      </div>
+
+      <button class="dice" id="diceBtn" aria-label="Roll dice">
+        <span class="dice-face" id="diceFace"></span>
+      </button>
+
+      <div class="hint" id="hint">Press the dice or hit <kbd>Space</kbd></div>
+
+      <ul class="players" id="playerList"></ul>
+
+      <div class="log" id="log"></div>
+
+      <button class="btn ghost" id="newGameBtn">⟲ New Game</button>
+    </aside>
+  </main>
+</div>
+
+<!-- ===== Setup modal ===== -->
+<div class="modal" id="setupModal">
+  <div class="card">
+    <h2>🎲 New Game</h2>
+
+    <div class="field">
+      <label>Players</label>
+      <div class="seg" id="playerCountSeg">
+        <button data-n="2">2</button>
+        <button data-n="3">3</button>
+        <button data-n="4" class="on">4</button>
+      </div>
+    </div>
+
+    <div class="seats" id="seats"></div>
+
+    <button class="btn primary" id="startBtn">Start Game</button>
+  </div>
+</div>
+
+<!-- ===== Win modal ===== -->
+<div class="modal hidden" id="winModal">
+  <div class="card win-card">
+    <div class="trophy">🏆</div>
+    <h2 id="winTitle">Winner!</h2>
+    <p id="winSub">brought all 4 tokens home.</p>
+    <button class="btn primary" id="playAgainBtn">Play Again</button>
+  </div>
+</div>
+
+<script src="ludo.js"></script>
+</body>
+</html>
