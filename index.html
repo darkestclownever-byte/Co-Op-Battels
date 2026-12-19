@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ludo — Co-Op Battels</title>
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+
+<div class="stage">
+  <!-- ===== Board ===== -->
+  <div class="board" id="board">
+    <div class="clip" id="clip">
+      <div class="grid" id="grid"></div>
+      <!-- base yards, sockets, name tags, centre, tokens injected by JS -->
+    </div>
+
+    <!-- corner UI: pin badge + slot (dice / info) + turn arrow -->
+    <div class="corner tl" data-color="red">
+      <div class="pin-badge"></div>
+      <div class="slot">
+        <button class="dice" id="diceBtn" aria-label="Roll dice"></button>
+        <div class="info"><span class="nm">daniel</span><span class="hc">🏠 0/4</span></div>
+      </div>
+      <div class="turn-arrow"></div>
+    </div>
+    <div class="corner tr" data-color="green">
+      <div class="pin-badge"></div>
+      <div class="slot">
+        <div class="info"><span class="nm">sandy</span><span class="hc">🏠 0/4</span></div>
+      </div>
+      <div class="turn-arrow"></div>
+    </div>
+    <div class="corner bl" data-color="blue">
+      <div class="pin-badge"></div>
+      <div class="slot">
+        <div class="info"><span class="nm">vinay</span><span class="hc">🏠 0/4</span></div>
+      </div>
+      <div class="turn-arrow"></div>
+    </div>
+    <div class="corner br" data-color="yellow">
+      <div class="pin-badge"></div>
+      <div class="slot">
+        <div class="info"><span class="nm">john</span><span class="hc">🏠 0/4</span></div>
+      </div>
+      <div class="turn-arrow"></div>
+    </div>
+  </div>
+
+  <div class="status-row">
+    <div class="status" id="status">Set up your game</div>
+  </div>
+</div>
+
+<!-- ===== Settings menu (top-right corner) ===== -->
+<div class="settings-wrap">
+  <button class="settings-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
+  <div class="settings-menu" id="settingsMenu">
+    <button class="menu-item" id="newGameBtn">⟲ New Game</button>
+  </div>
+</div>
+
+<!-- ===== Setup modal ===== -->
+<div class="modal" id="setupModal">
+  <div class="card">
+    <h2>🎲 New Game</h2>
+
+    <div class="field">
+      <label>Players</label>
+      <div class="seg" id="playerCountSeg">
+        <button data-n="2">2</button>
+        <button data-n="3">3</button>
+        <button data-n="4" class="on">4</button>
+      </div>
+    </div>
+
+    <div class="seats" id="seats"></div>
+
+    <button class="btn primary" id="startBtn">Start Game</button>
+  </div>
+</div>
+
+<!-- ===== Win modal ===== -->
+<div class="modal hidden" id="winModal">
+  <div class="card win-card">
+    <div class="trophy">🏆</div>
+    <h2 id="winTitle">Winner!</h2>
+    <p id="winSub">brought all 4 tokens home.</p>
+    <button class="btn primary" id="playAgainBtn">Play Again</button>
+  </div>
+</div>
+
+<script src="ludo.js?v=9"></script>
+</body>
+</html>
