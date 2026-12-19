@@ -326,37 +326,43 @@ body{
   text-align:center;
 }
 
-.log{
-  position:fixed; z-index:20;
-  left:50%; bottom:12px;
-  transform:translateX(-50%);
-  width:min(430px, 92vw);
-  max-height:78px;
-  overflow:hidden;
-  background:rgba(9,17,62,.82);
-  border:2px solid rgba(255,255,255,.28);
-  border-radius:12px;
-  padding:8px 14px;
-  font:12px/1.55 ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-  color:#d9e4ff;
-  text-align:center;
-  pointer-events:none;
+/* ---------- settings menu (top-right corner) ---------- */
+.settings-wrap{
+  position:fixed; top:12px; right:12px; z-index:70;
 }
-.log p{ opacity:.4; }
-.log p:first-child{ opacity:1; color:#fff; font-weight:700; }
-
-.newbtn{
-  font:700 12.5px/1 inherit;
-  padding:8px 13px;
+.settings-btn{
+  width:42px; height:42px;
   border:2px solid var(--ink);
-  border-radius:10px;
+  border-radius:12px;
   background:var(--gold);
   color:var(--ink);
+  font-size:18px; line-height:1;
   cursor:pointer;
   box-shadow:0 3px 0 #b98a06;
-  flex:none;
 }
-.newbtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #b98a06; }
+.settings-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 #b98a06; }
+.settings-menu{
+  position:absolute; top:50px; right:0;
+  min-width:156px;
+  background:#fbf5f3;
+  border:2px solid var(--ink);
+  border-radius:12px;
+  padding:6px;
+  box-shadow:0 8px 22px rgba(0,0,0,.4);
+  display:none;
+}
+.settings-menu.open{ display:block; }
+.menu-item{
+  display:block; width:100%;
+  font:700 13px/1 inherit;
+  padding:11px 12px;
+  border:0; border-radius:8px;
+  background:transparent;
+  color:#222;
+  text-align:left;
+  cursor:pointer;
+}
+.menu-item:hover{ background:#ffe4b0; }
 
 /* ---------- modals ---------- */
 .modal{

@@ -345,7 +345,6 @@ function newGame(){
     moves: []
   };
   createTokenEls();
-  $('log').innerHTML = '';
   log(`Game start — ${state.seats.length} players: ` +
       state.seats.map(s => `${s.name} (${s.type==='human'?'Human':'Bot'})`).join(', '));
   $('setupModal').classList.add('hidden');
@@ -779,6 +778,7 @@ function renderAll(){
 
 function log(msg){
   const el = $('log');
+  if(!el) return;               // record panel removed — messages go nowhere
   const p = document.createElement('p');
   p.textContent = msg;
   el.prepend(p);
@@ -815,6 +815,17 @@ function wire(){
   $('newGameBtn').addEventListener('click', () => { state = null; initSetup(); });
   $('playAgainBtn').addEventListener('click', initSetup);
   $('startBtn').addEventListener('click', newGame);
+
+  /* settings menu (top-right corner) */
+  const setBtn = $('settingsBtn'), setMenu = $('settingsMenu');
+  setBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    setMenu.classList.toggle('open');
+  });
+  document.addEventListener('click', e => {
+    if(!setMenu.contains(e.target)) setMenu.classList.remove('open');
+  });
+  $('newGameBtn').addEventListener('click', () => setMenu.classList.remove('open'));
 
   $('playerCountSeg').querySelectorAll('button').forEach(b => {
     b.addEventListener('click', () => {

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ludo — Co-Op Battels</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -50,12 +50,16 @@
 
   <div class="status-row">
     <div class="status" id="status">Set up your game</div>
-    <button class="newbtn" id="newGameBtn">⟲ New Game</button>
   </div>
 </div>
 
-<!-- floating log -->
-<div class="log" id="log"></div>
+<!-- ===== Settings menu (top-right corner) ===== -->
+<div class="settings-wrap">
+  <button class="settings-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
+  <div class="settings-menu" id="settingsMenu">
+    <button class="menu-item" id="newGameBtn">⟲ New Game</button>
+  </div>
+</div>
 
 <!-- ===== Setup modal ===== -->
 <div class="modal" id="setupModal">
@@ -87,6 +91,6 @@
   </div>
 </div>
 
-<script src="ludo.js?v=7"></script>
+<script src="ludo.js?v=8"></script>
 </body>
 </html>

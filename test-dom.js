@@ -66,7 +66,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(doc.querySelectorAll('.corner.active').length === 1, 'exactly one active corner');
   ok(!!doc.querySelector('.corner.active .dice') || !!doc.querySelector('.corner.tl .dice'),
      'dice is docked in a corner');
-  ok($('log').children.length > 0, 'log has entries');
+  ok(!!$('settingsBtn') && !!$('settingsMenu'), 'settings menu exists (top-right gear)');
+  ok(!$('settingsMenu').classList.contains('open'), 'settings menu hidden by default');
+  ok(!!$('newGameBtn') && $('settingsMenu').contains($('newGameBtn')), 'New Game lives inside settings menu');
   ok(window.eval('state.seats.length') === 4, '4 seats');
 
   /* ---- human move: highlight + click ---- */
@@ -155,7 +157,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(['idle','rolling','choose','moving'].includes(st.phase), 'valid phase after auto-play: ' + st.phase);
   ok(st.seats.some(s => s.tokens.some(t => t > -1)), 'tokens active during auto-play: ' +
      JSON.stringify(st.seats.map(s => s.tokens)));
-  ok($('log').children.length >= 3, 'log grew: ' + $('log').children.length + ' entries');
+  window.eval("document.getElementById('settingsBtn').click()");
+  ok($('settingsMenu').classList.contains('open'), 'settings menu opens on gear click');
+  window.eval("document.getElementById('settingsBtn').click()");
+  ok(!$('settingsMenu').classList.contains('open'), 'settings menu toggles closed');
   ok(doc.querySelectorAll('.corner:not(.off)').length === st.seats.length, 'active corners match seats');
   ok(doc.querySelectorAll('.token').length === 16, 'still 16 token elements');
 
