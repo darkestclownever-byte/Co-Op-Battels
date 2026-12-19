@@ -38,6 +38,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(doc.querySelectorAll('.cell.lane').length === 20, '20 home-lane cells');
   ok(!$('setupModal').classList.contains('hidden'), 'setup modal shown');
 
+  /* dice pips */
+  ok(doc.querySelectorAll('#diceFace .pip').length === 9, 'dice face has 9 pip slots');
+  ok(doc.querySelectorAll('#diceFace .pip.on').length === 6, 'initial face shows 6 pips');
+
   /* deterministic dice: biased toward 6s so bots deploy tokens quickly */
   let n = 0;
   window.Math.random = () => {

@@ -242,12 +242,15 @@ async function rollDice(){
 
   const dice = $('diceBtn');
   dice.disabled = true;
+  dice.classList.remove('landed');
   dice.classList.add('rolling');
-  for(let i=0;i<8;i++){ showFace(1 + Math.floor(Math.random()*6)); await sleep(70); }
+  for(let i=0;i<12;i++){ showFace(1 + Math.floor(Math.random()*6)); await sleep(65); }
   dice.classList.remove('rolling');
 
   const v = 1 + Math.floor(Math.random()*6);
   showFace(v);
+  dice.classList.add('landed');
+  setTimeout(() => dice.classList.remove('landed'), 260);
   state.roll = v;
   log(`${seat.name} rolled ${v}`);
 
