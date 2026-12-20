@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">CO-OP Battle</string>
+    <string name="tagline">Play together · Win together</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Log In</string>
+    <string name="btn_register">Create Account</string>
+    <string name="btn_google">Continue with Google</string>
+    <string name="or_divider">OR</string>
+    <string name="switch_to_register">New here?  Create account</string>
+    <string name="switch_to_login">Have an account?  Log In</string>
+    <string name="logo_desc">CO-OP Battle board</string>
+</resources>
