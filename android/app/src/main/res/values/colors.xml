@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="royal_blue">#1c3ea6</color>
+    <color name="navy_dark">#142f80</color>
+    <color name="gold">#f5c51e</color>
+    <color name="ink">#141414</color>
+    <color name="field_white">#ffffff</color>
+    <color name="subtitle">#b9c6f2</color>
+    <color name="divider">#35509f</color>
+    <color name="hint">#8a93b8</color>
+    <color name="error">#ff8a80</color>
+    <color name="success">#69f0ae</color>
+    <color name="google_text">#3c4043</color>
+</resources>

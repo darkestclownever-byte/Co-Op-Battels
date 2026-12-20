@@ -1,0 +1,23 @@
+{
+  "name": "co-op-battels",
+  "version": "1.0.0",
+  "description": "A complete, playable **Ludo** board game built with pure HTML, CSS and vanilla JavaScript — no frameworks, no build step, no dependencies.",
+  "main": "ludo.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/darkestclownever-byte/Co-Op-Battels.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/darkestclownever-byte/Co-Op-Battels/issues"
+  },
+  "homepage": "https://github.com/darkestclownever-byte/Co-Op-Battels#readme",
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
