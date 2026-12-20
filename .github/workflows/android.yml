@@ -79,15 +79,31 @@ jobs:
         if: env.FIREBASE_SERVICE_ACCOUNT_JSON != ''
         run: printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/service-account.json"
 
+      - name: Validate service account JSON
+        if: env.FIREBASE_SERVICE_ACCOUNT_JSON != ''
+        run: |
+          if ! jq -e . "$RUNNER_TEMP/service-account.json" > /dev/null 2>&1; then
+            echo "::error::Secret FIREBASE_SERVICE_ACCOUNT_JSON valid JSON nahi hai — file ka pura content theek se paste karo"
+            exit 1
+          fi
+          echo "JSON OK — project: $(jq -r '.project_id // "?"' "$RUNNER_TEMP/service-account.json")  client: $(jq -r '.client_email // "?"' "$RUNNER_TEMP/service-account.json")"
+
       - name: Distribute to testers group
         if: env.FIREBASE_SERVICE_ACCOUNT_JSON != ''
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/service-account.json
         run: |
-          firebase appdistribution:distribute apk/*.apk \
-            --app "1:440819982859:android:18b51f661aa37df4191d0" \
-            --groups "testers" \
-            --release-notes "CO-OP Battle CI build — ${{ github.sha }}"
+          if firebase appdistribution:distribute apk/*.apk \
+              --app "1:440819982859:android:18b51f661aa37df4191d0" \
+              --groups "testers" \
+              --release-notes "CO-OP Battle CI build — ${{ github.sha }}" > /tmp/dist.log 2>&1; then
+            echo "Distributed to testers ✓"
+          else
+            echo "----- firebase appdistribution output -----"
+            cat /tmp/dist.log
+            echo "::error::App Distribution failed → $(tr '\n' ' ' < /tmp/dist.log | tail -c 800)"
+            exit 1
+          fi
 
       - name: Distribution skipped (no service account)
         if: env.FIREBASE_SERVICE_ACCOUNT_JSON == ''
